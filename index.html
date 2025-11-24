@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control Financiero Personal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 50;
+                height: 100vh;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar bg-blue-800 text-white w-64 flex-shrink-0">
+            <div class="p-4 flex items-center justify-between border-b border-blue-700">
+                <h1 class="text-xl font-bold">Mis Finanzas</h1>
+                <button id="mobile-menu-close" class="md:hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <nav class="p-4">
+                <ul>
+                    <li class="mb-2">
+                        <button onclick="showSection('dashboard')" class="w-full text-left px-4 py-2 rounded hover:bg-blue-700 flex items-center dashboard-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            Resumen
+                        </button>
+                    </li>
+                    <li class="mb-2">
+                        <button onclick="showSection('transactions')" class="w-full text-left px-4 py-2 rounded hover:bg-blue-700 flex items-center transactions-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                            Transacciones
+                        </button>
+                    </li>
+                    <li class="mb-2">
+                        <button onclick="showSection('accounts')" class="w-full text-left px-4 py-2 rounded hover:bg-blue-700 flex items-center accounts-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                            </svg>
+                            Cuentas
+                        </button>
+                    </li>
+                    <li class="mb-2">
+                        <button onclick="showSection('categories')" class="w-full text-left px-4 py-2 rounded hover:bg-blue-700 flex items-center categories-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                            Categorías
+                        </button>
+                    </li>
+                    <li class="mb-2">
+                        <button onclick="showSection('currencies')" class="w-full text-left px-4 py-2 rounded hover:bg-blue-700 flex items-center currencies-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Monedas
+                        </button>
+                    </li>
+                    <li class="mb-2">
+                        <button onclick="showSection('reports')" class="w-full text-left px-4 py-2 rounded hover:bg-blue-700 flex items-center reports-link">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Reportes
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <!-- Mobile Header -->
+            <header class="bg-white shadow md:hidden">
+                <div class="p-4 flex items-center justify-between">
+                    <button id="mobile-menu-open" class="text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <h1 class="text-xl font-bold text-gray-800">Mis Finanzas</h1>
+                    <div class="w-6"></div> <!-- Spacer for alignment -->
+                </div>
+            </header>
+
+            <!-- Content Sections -->
+            <div class="p-4 md:p-6">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="fade-in">
+                    <div class="mb-6 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">Resumen Financiero</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="exportToPDF('dashboard')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Exportar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">Ingresos</h3>
+                            <p class="text-2xl font-bold text-green-600" id="total-income">$0.00</p>
+                            <p class="text-sm text-gray-500">Este mes</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">Gastos</h3>
+                            <p class="text-2xl font-bold text-red-600" id="total-expenses">$0.00</p>
+                            <p class="text-sm text-gray-500">Este mes</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">Balance</h3>
+                            <p class="text-2xl font-bold text-blue-600" id="total-balance">$0.00</p>
+                            <p class="text-sm text-gray-500">Total</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-4">Gastos por Categoría</h3>
+                            <div id="expenses-by-category-chart" class="h-64"></div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-4">Últimas Transacciones</h3>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Descripción</th>
+                                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recent-transactions" class="bg-white divide-y divide-gray-200">
+                                        <!-- Las transacciones recientes se cargarán aquí -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg shadow mb-6">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Saldo de Cuentas</h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cuenta</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Saldo</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Moneda</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="account-balances" class="bg-white divide-y divide-gray-200">
+                                    <!-- Los saldos de cuentas se cargarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Transactions Section -->
+                <section id="transactions-section" class="hidden fade-in">
+                    <div class="mb-6 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">Transacciones</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="exportToPDF('transactions')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Exportar
+                            </button>
+                            <button onclick="openTransactionModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                                Nueva
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="mb-4 flex flex-col md:flex-row md:items-center md:justify-between">
+                            <div class="mb-2 md:mb-0">
+                                <label for="transaction-type-filter" class="block text-sm font-medium text-gray-700">Tipo</label>
+                                <select id="transaction-type-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <option value="all">Todos</option>
+                                    <option value="income">Ingresos</option>
+                                    <option value="expense">Gastos</option>
+                                </select>
+                            </div>
+                            <div class="mb-2 md:mb-0">
+                                <label for="transaction-account-filter" class="block text-sm font-medium text-gray-700">Cuenta</label>
+                                <select id="transaction-account-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <option value="all">Todas</option>
+                                </select>
+                            </div>
+                            <div class="mb-2 md:mb-0">
+                                <label for="transaction-category-filter" class="block text-sm font-medium text-gray-700">Categoría</label>
+                                <select id="transaction-category-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <option value="all">Todas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="transaction-date-filter" class="block text-sm font-medium text-gray-700">Fecha</label>
+                                <select id="transaction-date-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <option value="all">Todo el tiempo</option>
+                                    <option value="today">Hoy</option>
+                                    <option value="week">Esta semana</option>
+                                    <option value="month" selected>Este mes</option>
+                                    <option value="year">Este año</option>
+                                    <option value="custom">Personalizado</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="custom-date-range" class="hidden mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="transaction-date-from" class="block text-sm font-medium text-gray-700">Desde</label>
+                                <input type="date" id="transaction-date-from" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                            </div>
+                            <div>
+                                <label for="transaction-date-to" class="block text-sm font-medium text-gray-700">Hasta</label>
+                                <input type="date" id="transaction-date-to" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Descripción</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cuenta</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Monto</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-list" class="bg-white divide-y divide-gray-200">
+                                    <!-- Las transacciones se cargarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Accounts Section -->
+                <section id="accounts-section" class="hidden fade-in">
+                    <div class="mb-6 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">Cuentas Bancarias</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="exportToPDF('accounts')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Exportar
+                            </button>
+                            <button onclick="openAccountModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                                Nueva
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Saldo</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Moneda</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="accounts-list" class="bg-white divide-y divide-gray-200">
+                                    <!-- Las cuentas se cargarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Categories Section -->
+                <section id="categories-section" class="hidden fade-in">
+                    <div class="mb-6 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">Categorías</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="exportToPDF('categories')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Exportar
+                            </button>
+                            <button onclick="openCategoryModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                                Nueva
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="mb-4">
+                            <label for="category-type-filter" class="block text-sm font-medium text-gray-700">Tipo</label>
+                            <select id="category-type-filter" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option value="all">Todos</option>
+                                <option value="income">Ingresos</option>
+                                <option value="expense">Gastos</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Descripción</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categories-list" class="bg-white divide-y divide-gray-200">
+                                    <!-- Las categorías se cargarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Currencies Section -->
+                <section id="currencies-section" class="hidden fade-in">
+                    <div class="mb-6 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">Monedas</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="exportToPDF('currencies')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Exportar
+                            </button>
+                            <button onclick="openCurrencyModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                                Nueva
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Código</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Símbolo</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tasa de cambio</th>
+                                        <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="currencies-list" class="bg-white divide-y divide-gray-200">
+                                    <!-- Las monedas se cargarán aquí -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports Section -->
+                <section id="reports-section" class="hidden fade-in">
+                    <div class="mb-6 flex justify-between items-center">
+                        <h2 class="text-2xl font-bold text-gray-800">Reportes</h2>
+                        <div class="flex space-x-2">
+                            <button onclick="generateReport()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Generar
+                            </button>
+                            <button onclick="exportToPDF('report')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Exportar
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg shadow mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label for="report-type" class="block text-sm font-medium text-gray-700">Tipo de Reporte</label>
+                                <select id="report-type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <option value="transactions">Transacciones</option>
+                                    <option value="income-vs-expenses">Ingresos vs Gastos</option>
+                                    <option value="expenses-by-category">Gastos por Categoría</option>
+                                    <option value="account-balances">Saldos de Cuentas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="report-period" class="block text-sm font-medium text-gray-700">Período</label>
+                                <select id="report-period" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <option value="today">Hoy</option>
+                                    <option value="week">Esta semana</option>
+                                    <option value="month" selected>Este mes</option>
+                                    <option value="year">Este año</option>
+                                    <option value="custom">Personalizado</option>
+                                </select>
+                            </div>
+                            <div id="report-custom-period" class="hidden">
+                                <label class="block text-sm font-medium text-gray-700">Rango de fechas</label>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-1">
+                                    <input type="date" id="report-date-from" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                    <input type="date" id="report-date-to" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                </div>
+                            </div>
+                        </div>
+                        <div id="report-results">
+                            <!-- Los resultados del reporte se mostrarán aquí -->
+                            <div class="text-center py-8 text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <p>Seleccione los parámetros y haga clic en "Generar" para ver el reporte.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transaction-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div class="p-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-800" id="transaction-modal-title">Nueva Transacción</h3>
+            </div>
+            <div class="p-4">
+                <form id="transaction-form">
+                    <input type="hidden" id="transaction-id">
+                    <div class="mb-4">
+                        <label for="transaction-type" class="block text-sm font-medium text-gray-700">Tipo</label>
+                        <select id="transaction-type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                            <option value="">Seleccione un tipo</option>
+                            <option value="income">Ingreso</option>
+                            <option value="expense">Gasto</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="transaction-amount" class="block text-sm font-medium text-gray-700">Monto</label>
+                        <input type="number" step="0.01" id="transaction-amount" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="transaction-description" class="block text-sm font-medium text-gray-700">Descripción</label>
+                        <input type="text" id="transaction-description" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="transaction-category" class="block text-sm font-medium text-gray-700">Categoría</label>
+                        <select id="transaction-category" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                            <option value="">Seleccione una categoría</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="transaction-account" class="block text-sm font-medium text-gray-700">Cuenta</label>
+                        <select id="transaction-account" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                            <option value="">Seleccione una cuenta</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="transaction-date" class="block text-sm font-medium text-gray-700">Fecha</label>
+                        <input type="date" id="transaction-date" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                </form>
+            </div>
+            <div class="p-4 border-t flex justify-end space-x-2">
+                <button onclick="closeTransactionModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md">
+                    Cancelar
+                </button>
+                <button onclick="saveTransaction()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Modal -->
+    <div id="account-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div class="p-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-800" id="account-modal-title">Nueva Cuenta</h3>
+            </div>
+            <div class="p-4">
+                <form id="account-form">
+                    <input type="hidden" id="account-id">
+                    <div class="mb-4">
+                        <label for="account-name" class="block text-sm font-medium text-gray-700">Nombre</label>
+                        <input type="text" id="account-name" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="account-type" class="block text-sm font-medium text-gray-700">Tipo</label>
+                        <select id="account-type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                            <option value="">Seleccione un tipo</option>
+                            <option value="checking">Cuenta Corriente</option>
+                            <option value="savings">Cuenta de Ahorros</option>
+                            <option value="credit">Tarjeta de Crédito</option>
+                            <option value="investment">Inversión</option>
+                            <option value="cash">Efectivo</option>
+                            <option value="other">Otro</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="account-currency" class="block text-sm font-medium text-gray-700">Moneda</label>
+                        <select id="account-currency" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                            <option value="">Seleccione una moneda</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="account-initial-balance" class="block text-sm font-medium text-gray-700">Saldo Inicial</label>
+                        <input type="number" step="0.01" id="account-initial-balance" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                </form>
+            </div>
+            <div class="p-4 border-t flex justify-end space-x-2">
+                <button onclick="closeAccountModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md">
+                    Cancelar
+                </button>
+                <button onclick="saveAccount()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Modal -->
+    <div id="category-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div class="p-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-800" id="category-modal-title">Nueva Categoría</h3>
+            </div>
+            <div class="p-4">
+                <form id="category-form">
+                    <input type="hidden" id="category-id">
+                    <div class="mb-4">
+                        <label for="category-name" class="block text-sm font-medium text-gray-700">Nombre</label>
+                        <input type="text" id="category-name" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="category-type" class="block text-sm font-medium text-gray-700">Tipo</label>
+                        <select id="category-type" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                            <option value="">Seleccione un tipo</option>
+                            <option value="income">Ingreso</option>
+                            <option value="expense">Gasto</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="category-description" class="block text-sm font-medium text-gray-700">Descripción</label>
+                        <textarea id="category-description" rows="3" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="p-4 border-t flex justify-end space-x-2">
+                <button onclick="closeCategoryModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md">
+                    Cancelar
+                </button>
+                <button onclick="saveCategory()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currency Modal -->
+    <div id="currency-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div class="p-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-800" id="currency-modal-title">Nueva Moneda</h3>
+            </div>
+            <div class="p-4">
+                <form id="currency-form">
+                    <input type="hidden" id="currency-id">
+                    <div class="mb-4">
+                        <label for="currency-code" class="block text-sm font-medium text-gray-700">Código (ej. USD)</label>
+                        <input type="text" id="currency-code" maxlength="3" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md uppercase" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="currency-name" class="block text-sm font-medium text-gray-700">Nombre</label>
+                        <input type="text" id="currency-name" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="currency-symbol" class="block text-sm font-medium text-gray-700">Símbolo</label>
+                        <input type="text" id="currency-symbol" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                    <div class="mb-4">
+                        <label for="currency-rate" class="block text-sm font-medium text-gray-700">Tasa de cambio (vs moneda base)</label>
+                        <input type="number" step="0.0001" id="currency-rate" class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md" required>
+                    </div>
+                </form>
+            </div>
+            <div class="p-4 border-t flex justify-end space-x-2">
+                <button onclick="closeCurrencyModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md">
+                    Cancelar
+                </button>
+                <button onclick="saveCurrency()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-md">
+            <div class="p-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-800">Confirmar Eliminación</h3>
+            </div>
+            <div class="p-4">
+                <p id="delete-message">¿Está seguro que desea eliminar este elemento?</p>
+                <input type="hidden" id="delete-id">
+                <input type="hidden" id="delete-type">
+            </div>
+            <div class="p-4 border-t flex justify-end space-x-2">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md">
+                    Cancelar
+                </button>
+                <button onclick="confirmDelete()" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let transactions = [];
+        let accounts = [];
+        let categories = [];
+        let currencies = [];
+        let baseCurrency = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            setupEventListeners();
+            showSection('dashboard');
+            
+            // Configurar fecha actual por defecto en los formularios
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('transaction-date').value = today;
+            
+            // Configurar moneda base si no existe
+            if (!baseCurrency && currencies.length === 0) {
+                baseCurrency = {
+                    id: generateId(),
+                    code: 'USD',
+                    name: 'Dólar Estadounidense',
+                    symbol: '$',
+                    rate: 1
+                };
+                currencies.push(baseCurrency);
+                saveCurrencies();
+            }
+        });
+
+        // Cargar datos del localStorage
+        function loadData() {
+            transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+            accounts = JSON.parse(localStorage.getItem('accounts')) || [];
+            categories = JSON.parse(localStorage.getItem('categories')) || [];
+            currencies = JSON.parse(localStorage.getItem('currencies')) || [];
+            baseCurrency = currencies.find(c => c.rate === 1) || currencies[0];
+            
+            // Si no hay categorías, crear algunas básicas
+            if (categories.length === 0) {
+                const defaultCategories = [
+                    { id: generateId(), name: 'Salario', type: 'income', description: 'Ingresos por salario' },
+                    { id: generateId(), name: 'Comida', type: 'expense', description: 'Gastos en alimentación' },
+                    { id: generateId(), name: 'Transporte', type: 'expense', description: 'Gastos en transporte' },
+                    { id: generateId(), name: 'Entretenimiento', type: 'expense', description: 'Gastos en entretenimiento' },
+                    { id: generateId(), name: 'Servicios', type: 'expense', description: 'Pagos de servicios (luz, agua, etc.)' }
+                ];
+                categories.push(...defaultCategories);
+                saveCategories();
+            }
+            
+            updateUI();
+        }
+
+        // Guardar datos en localStorage
+        function saveTransactions() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            updateUI();
+        }
+
+        function saveAccounts() {
+            localStorage.setItem('accounts', JSON.stringify(accounts));
+            updateUI();
+        }
+
+        function saveCategories() {
+            localStorage.setItem('categories', JSON.stringify(categories));
+            updateUI();
+        }
+
+        function saveCurrencies() {
+            localStorage.setItem('currencies', JSON.stringify(currencies));
+            updateUI();
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Menú móvil
+            document.getElementById('mobile-menu-open').addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.add('open');
+            });
+            
+            document.getElementById('mobile-menu-close').addEventListener('click', function() {
+                document.querySelector('.sidebar').classList.remove('open');
+            });
+            
+            // Filtros de transacciones
+            document.getElementById('transaction-date-filter').addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    document.getElementById('custom-date-range').classList.remove('hidden');
+                } else {
+                    document.getElementById('custom-date-range').classList.add('hidden');
+                }
+                updateTransactionsList();
+            });
+            
+            document.getElementById('transaction-type-filter').addEventListener('change', updateTransactionsList);
+            document.getElementById('transaction-account-filter').addEventListener('change', updateTransactionsList);
+            document.getElementById('transaction-category-filter').addEventListener('change', updateTransactionsList);
+            
+            // Filtros de categorías
+            document.getElementById('category-type-filter').addEventListener('change', updateCategoriesList);
+            
+            // Reportes
+            document.getElementById('report-period').addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    document.getElementById('report-custom-period').classList.remove('hidden');
+                } else {
+                    document.getElementById('report-custom-period').classList.add('hidden');
+                }
+            });
+        }
+
+        // Mostrar sección específica
+        function showSection(section) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+            
+            // Mostrar la sección solicitada
+            document.getElementById(`${section}-section`).classList.remove('hidden');
+            
+            // Actualizar el menú activo
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('bg-blue-700');
+            });
+            document.querySelector(`.${section}-link`).classList.add('bg-blue-700');
+            
+            // Cerrar menú móvil si está abierto
+            document.querySelector('.sidebar').classList.remove('open');
+            
+            // Actualizar la UI según la sección
+            if (section === 'dashboard') {
+                updateDashboard();
+            } else if (section === 'transactions') {
+                updateTransactionsList();
+            } else if (section === 'accounts') {
+                updateAccountsList();
+            } else if (section === 'categories') {
+                updateCategoriesList();
+            } else if (section === 'currencies') {
+                updateCurrenciesList();
+            }
+        }
+
+        // Actualizar toda la UI
+        function updateUI() {
+            updateDashboard();
+            updateTransactionsList();
+            updateAccountsList();
+            updateCategoriesList();
+            updateCurrenciesList();
+            
+            // Actualizar selects en formularios
+            updateTransactionFormSelects();
+            updateAccountFormSelects();
+        }
+
+        // Actualizar el dashboard
+        function updateDashboard() {
+            // Calcular totales
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            const monthlyIncome = transactions
+                .filter(t => t.type === 'income' && 
+                             new Date(t.date).getMonth() === currentMonth && 
+                             new Date(t.date).getFullYear() === currentYear)
+                .reduce((sum, t) => sum + convertCurrency(t.amount, getCurrency(t.account)), 0);
+            
+            const monthlyExpenses = transactions
+                .filter(t => t.type === 'expense' && 
+                             new Date(t.date).getMonth() === currentMonth && 
+                             new Date(t.date).getFullYear() === currentYear)
+                .reduce((sum, t) => sum + convertCurrency(t.amount, getCurrency(t.account)), 0);
+            
+            const totalBalance = accounts.reduce((sum, a) => {
+                const currency = currencies.find(c => c.id === a.currency);
+                return sum + (a.balance * (currency ? currency.rate : 1));
+            }, 0);
+            
+            // Actualizar los valores en la UI
+            document.getElementById('total-income').textContent = formatCurrency(monthlyIncome, baseCurrency);
+            document.getElementById('total-expenses').textContent = formatCurrency(monthlyExpenses, baseCurrency);
+            document.getElementById('total-balance').textContent = formatCurrency(totalBalance, baseCurrency);
+            
+            // Actualizar transacciones recientes
+            updateRecentTransactions();
+            
+            // Actualizar saldos de cuentas
+            updateAccountBalances();
+            
+            // Actualizar gráfico de gastos por categoría (simulado)
+            updateExpensesByCategoryChart();
+        }
+
+        function updateRecentTransactions() {
+            const recentTransactionsList = document.getElementById('recent-transactions');
+            recentTransactionsList.innerHTML = '';
+            
+            const recentTransactions = [...transactions]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            recentTransactions.forEach(t => {
+                const account = accounts.find(a => a.id === t.account);
+                const currency = account ? currencies.find(c => c.id === account.currency) : baseCurrency;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${formatDate(t.date)}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">${t.description}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}">
+                        ${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount, currency)}
+                    </td>
+                `;
+                recentTransactionsList.appendChild(row);
+            });
+        }
+
+        function updateAccountBalances() {
+            const accountBalancesList = document.getElementById('account-balances');
+            accountBalancesList.innerHTML = '';
+            
+            accounts.forEach(a => {
+                const currency = currencies.find(c => c.id === a.currency) || baseCurrency;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">${a.name}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">${formatCurrency(a.balance, currency)}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${currency.code}</td>
+                `;
+                accountBalancesList.appendChild(row);
+            });
+        }
+
+        function updateExpensesByCategoryChart() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            const expensesByCategory = {};
+            
+            transactions
+                .filter(t => t.type === 'expense' && 
+                             new Date(t.date).getMonth() === currentMonth && 
+                             new Date(t.date).getFullYear() === currentYear)
+                .forEach(t => {
+                    const category = categories.find(c => c.id === t.category);
+                    const account = accounts.find(a => a.id === t.account);
+                    const currency = account ? currencies.find(c => c.id === account.currency) : baseCurrency;
+                    const amount = convertCurrency(t.amount, currency);
+                    
+                    if (category) {
+                        if (!expensesByCategory[category.name]) {
+                            expensesByCategory[category.name] = 0;
+                        }
+                        expensesByCategory[category.name] += amount;
+                    }
+                });
+            
+            // Simular gráfico con elementos HTML
+            const chartContainer = document.getElementById('expenses-by-category-chart');
+            chartContainer.innerHTML = '';
+            
+            if (Object.keys(expensesByCategory).length === 0) {
+                chartContainer.innerHTML = '<p class="text-gray-500 text-center py-8">No hay datos de gastos este mes.</p>';
+                return;
+            }
+            
+            const maxAmount = Math.max(...Object.values(expensesByCategory));
+            
+            Object.entries(expensesByCategory).forEach(([category, amount]) => {
+                const percentage = (amount / maxAmount) * 100;
+                const color = `hsl(${Math.random() * 360}, 70%, 50%)`;
+                
+                const barContainer = document.createElement('div');
+                barContainer.className = 'mb-2';
+                
+                const label = document.createElement('div');
+                label.className = 'flex justify-between text-xs mb-1';
+                label.innerHTML = `
+                    <span>${category}</span>
+                    <span>${formatCurrency(amount, baseCurrency)}</span>
+                `;
+                
+                const barBackground = document.createElement('div');
+                barBackground.className = 'h-2 bg-gray-200 rounded-full overflow-hidden';
+                
+                const bar = document.createElement('div');
+                bar.className = 'h-full rounded-full';
+                bar.style.width = `${percentage}%`;
+                bar.style.backgroundColor = color;
+                
+                barBackground.appendChild(bar);
+                barContainer.appendChild(label);
+                barContainer.appendChild(barBackground);
+                chartContainer.appendChild(barContainer);
+            });
+        }
+
+        // Actualizar lista de transacciones
+        function updateTransactionsList() {
+            const transactionsList = document.getElementById('transactions-list');
+            transactionsList.innerHTML = '';
+            
+            // Aplicar filtros
+            const typeFilter = document.getElementById('transaction-type-filter').value;
+            const accountFilter = document.getElementById('transaction-account-filter').value;
+            const categoryFilter = document.getElementById('transaction-category-filter').value;
+            const dateFilter = document.getElementById('transaction-date-filter').value;
+            const dateFrom = document.getElementById('transaction-date-from').value;
+            const dateTo = document.getElementById('transaction-date-to').value;
+            
+            const now = new Date();
+            let filteredTransactions = [...transactions];
+            
+            if (typeFilter !== 'all') {
+                filteredTransactions = filteredTransactions.filter(t => t.type === typeFilter);
+            }
+            
+            if (accountFilter !== 'all') {
+                filteredTransactions = filteredTransactions.filter(t => t.account === accountFilter);
+            }
+            
+            if (categoryFilter !== 'all') {
+                filteredTransactions = filteredTransactions.filter(t => t.category === categoryFilter);
+            }
+            
+            if (dateFilter !== 'all') {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const startOfWeek = new Date(today);
+                startOfWeek.setDate(today.getDate() - today.getDay());
+                
+                const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+                
+                const startOfYear = new Date(today.getFullYear(), 0, 1);
+                
+                filteredTransactions = filteredTransactions.filter(t => {
+                    const transactionDate = new Date(t.date);
+                    
+                    if (dateFilter === 'today') {
+                        return transactionDate >= today;
+                    } else if (dateFilter === 'week') {
+                        return transactionDate >= startOfWeek;
+                    } else if (dateFilter === 'month') {
+                        return transactionDate >= startOfMonth;
+                    } else if (dateFilter === 'year') {
+                        return transactionDate >= startOfYear;
+                    } else if (dateFilter === 'custom' && dateFrom && dateTo) {
+                        const fromDate = new Date(dateFrom);
+                        const toDate = new Date(dateTo);
+                        toDate.setHours(23, 59, 59, 999);
+                        return transactionDate >= fromDate && transactionDate <= toDate;
+                    }
+                    return true;
+                });
+            }
+            
+            // Ordenar por fecha (más reciente primero)
+            filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Mostrar transacciones
+            if (filteredTransactions.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="6" class="px-4 py-4 text-center text-sm text-gray-500">
+                        No hay transacciones que coincidan con los filtros seleccionados.
+                    </td>
+                `;
+                transactionsList.appendChild(row);
+                return;
+            }
+            
+            filteredTransactions.forEach(t => {
+                const category = categories.find(c => c.id === t.category);
+                const account = accounts.find(a => a.id === t.account);
+                const currency = account ? currencies.find(c => c.id === account.currency) : baseCurrency;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${formatDate(t.date)}</td>
+                    <td class="px-4 py-2 text-sm text-gray-900">${t.description}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${category ? category.name : 'Sin categoría'}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${account ? account.name : 'Sin cuenta'}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}">
+                        ${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount, currency)}
+                    </td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">
+                        <button onclick="editTransaction('${t.id}')" class="text-blue-600 hover:text-blue-900 mr-2">Editar</button>
+                        <button onclick="deleteItem('${t.id}', 'transaction')" class="text-red-600 hover:text-red-900">Eliminar</button>
+                    </td>
+                `;
+                transactionsList.appendChild(row);
+            });
+            
+            // Actualizar opciones de filtros
+            updateTransactionFilters();
+        }
+
+        function updateTransactionFilters() {
+            const accountFilter = document.getElementById('transaction-account-filter');
+            const categoryFilter = document.getElementById('transaction-category-filter');
+            
+            // Actualizar cuentas
+            accountFilter.innerHTML = '<option value="all">Todas</option>';
+            accounts.forEach(a => {
+                const option = document.createElement('option');
+                option.value = a.id;
+                option.textContent = a.name;
+                accountFilter.appendChild(option);
+            });
+            
+            // Actualizar categorías
+            categoryFilter.innerHTML = '<option value="all">Todas</option>';
+            categories.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = c.name;
+                categoryFilter.appendChild(option);
+            });
+        }
+
+        // Actualizar lista de cuentas
+        function updateAccountsList() {
+            const accountsList = document.getElementById('accounts-list');
+            accountsList.innerHTML = '';
+            
+            if (accounts.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="5" class="px-4 py-4 text-center text-sm text-gray-500">
+                        No hay cuentas registradas. Agrega una cuenta para comenzar.
+                    </td>
+                `;
+                accountsList.appendChild(row);
+                return;
+            }
+            
+            accounts.forEach(a => {
+                const currency = currencies.find(c => c.id === a.currency) || baseCurrency;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2 text-sm text-gray-900">${a.name}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${getAccountTypeName(a.type)}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">${formatCurrency(a.balance, currency)}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${currency.code}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">
+                        <button onclick="editAccount('${a.id}')" class="text-blue-600 hover:text-blue-900 mr-2">Editar</button>
+                        <button onclick="deleteItem('${a.id}', 'account')" class="text-red-600 hover:text-red-900">Eliminar</button>
+                    </td>
+                `;
+                accountsList.appendChild(row);
+            });
+        }
+
+        // Actualizar lista de categorías
+        function updateCategoriesList() {
+            const categoriesList = document.getElementById('categories-list');
+            categoriesList.innerHTML = '';
+            
+            const typeFilter = document.getElementById('category-type-filter').value;
+            let filteredCategories = [...categories];
+            
+            if (typeFilter !== 'all') {
+                filteredCategories = filteredCategories.filter(c => c.type === typeFilter);
+            }
+            
+            if (filteredCategories.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="4" class="px-4 py-4 text-center text-sm text-gray-500">
+                        No hay categorías que coincidan con los filtros seleccionados.
+                    </td>
+                `;
+                categoriesList.appendChild(row);
+                return;
+            }
+            
+            filteredCategories.forEach(c => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2 text-sm text-gray-900">${c.name}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${c.type === 'income' ? 'Ingreso' : 'Gasto'}</td>
+                    <td class="px-4 py-2 text-sm text-gray-500">${c.description || 'Sin descripción'}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">
+                        <button onclick="editCategory('${c.id}')" class="text-blue-600 hover:text-blue-900 mr-2">Editar</button>
+                        <button onclick="deleteItem('${c.id}', 'category')" class="text-red-600 hover:text-red-900">Eliminar</button>
+                    </td>
+                `;
+                categoriesList.appendChild(row);
+            });
+        }
+
+        // Actualizar lista de monedas
+        function updateCurrenciesList() {
+            const currenciesList = document.getElementById('currencies-list');
+            currenciesList.innerHTML = '';
+            
+            if (currencies.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="5" class="px-4 py-4 text-center text-sm text-gray-500">
+                        No hay monedas registradas. Agrega una moneda para comenzar.
+                    </td>
+                `;
+                currenciesList.appendChild(row);
+                return;
+            }
+            
+            currencies.forEach(c => {
+                const isBase = c.rate === 1;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2 text-sm font-medium text-gray-900">${c.code}</td>
+                    <td class="px-4 py-2 text-sm text-gray-500">${c.name}</td>
+                    <td class="px-4 py-2 text-sm text-gray-500">${c.symbol}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${isBase ? 'Moneda base (1.0)' : c.rate}</td>
+                    <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">
+                        <button onclick="editCurrency('${c.id}')" class="text-blue-600 hover:text-blue-900 mr-2">Editar</button>
+                        ${!isBase ? `<button onclick="deleteItem('${c.id}', 'currency')" class="text-red-600 hover:text-red-900">Eliminar</button>` : ''}
+                    </td>
+                `;
+                currenciesList.appendChild(row);
+            });
+        }
+
+        // Actualizar selects en el formulario de transacciones
+        function updateTransactionFormSelects() {
+            const categorySelect = document.getElementById('transaction-category');
+            const accountSelect = document.getElementById('transaction-account');
+            
+            // Limpiar selects
+            categorySelect.innerHTML = '<option value="">Seleccione una categoría</option>';
+            accountSelect.innerHTML = '<option value="">Seleccione una cuenta</option>';
+            
+            // Llenar categorías según el tipo seleccionado
+            const typeSelect = document.getElementById('transaction-type');
+            const selectedType = typeSelect ? typeSelect.value : null;
+            
+            categories
+                .filter(c => !selectedType || c.type === selectedType)
+                .forEach(c => {
+                    const option = document.createElement('option');
+                    option.value = c.id;
+                    option.textContent = c.name;
+                    categorySelect.appendChild(option);
+                });
+            
+            // Llenar cuentas
+            accounts.forEach(a => {
+                const currency = currencies.find(c => c.id === a.currency);
+                const option = document.createElement('option');
+                option.value = a.id;
+                option.textContent = `${a.name} (${currency ? currency.code : '?'})`;
+                accountSelect.appendChild(option);
+            });
+            
+            // Si cambia el tipo, actualizar categorías
+            if (typeSelect) {
+                typeSelect.addEventListener('change', function() {
+                    updateTransactionFormSelects();
+                });
+            }
+        }
+
+        // Actualizar selects en el formulario de cuentas
+        function updateAccountFormSelects() {
+            const currencySelect = document.getElementById('account-currency');
+            
+            // Limpiar select
+            currencySelect.innerHTML = '<option value="">Seleccione una moneda</option>';
+            
+            // Llenar monedas
+            currencies.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = `${c.code} - ${c.name}`;
+                currencySelect.appendChild(option);
+            });
+        }
+
+        // Funciones para manejar transacciones
+        function openTransactionModal(id = null) {
+            const modal = document.getElementById('transaction-modal');
+            const title = document.getElementById('transaction-modal-title');
+            const form = document.getElementById('transaction-form');
+            
+            if (id) {
+                // Modo edición
+                const transaction = transactions.find(t => t.id === id);
+                if (transaction) {
+                    title.textContent = 'Editar Transacción';
+                    document.getElementById('transaction-id').value = transaction.id;
+                    document.getElementById('transaction-type').value = transaction.type;
+                    document.getElementById('transaction-amount').value = transaction.amount;
+                    document.getElementById('transaction-description').value = transaction.description;
+                    document.getElementById('transaction-category').value = transaction.category;
+                    document.getElementById('transaction-account').value = transaction.account;
+                    document.getElementById('transaction-date').value = transaction.date;
+                    
+                    // Actualizar selects según el tipo
+                    updateTransactionFormSelects();
+                }
+            } else {
+                // Modo creación
+                title.textContent = 'Nueva Transacción';
+                form.reset();
+                document.getElementById('transaction-id').value = '';
+                document.getElementById('transaction-date').value = new Date().toISOString().split('T')[0];
+                
+                // Actualizar selects
+                updateTransactionFormSelects();
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeTransactionModal() {
+            document.getElementById('transaction-modal').classList.add('hidden');
+        }
+
+        function saveTransaction() {
+            const form = document.getElementById('transaction-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const id = document.getElementById('transaction-id').value || generateId();
+            const type = document.getElementById('transaction-type').value;
+            const amount = parseFloat(document.getElementById('transaction-amount').value);
+            const description = document.getElementById('transaction-description').value;
+            const category = document.getElementById('transaction-category').value;
+            const account = document.getElementById('transaction-account').value;
+            const date = document.getElementById('transaction-date').value;
+            
+            // Validar que la cuenta exista
+            const accountObj = accounts.find(a => a.id === account);
+            if (!accountObj) {
+                alert('La cuenta seleccionada no existe');
+                return;
+            }
+            
+            // Validar que la categoría exista
+            const categoryObj = categories.find(c => c.id === category);
+            if (!categoryObj) {
+                alert('La categoría seleccionada no existe');
+                return;
+            }
+            
+            // Validar que el tipo coincida con la categoría
+            if (categoryObj.type !== type) {
+                alert('El tipo de transacción no coincide con el tipo de categoría seleccionada');
+                return;
+            }
+            
+            // Buscar transacción existente
+            const existingIndex = transactions.findIndex(t => t.id === id);
+            
+            // Calcular diferencia para actualizar el saldo de la cuenta
+            let amountDifference = amount;
+            if (existingIndex !== -1) {
+                const oldTransaction = transactions[existingIndex];
+                amountDifference = amount - oldTransaction.amount;
+                
+                // Si cambió el tipo, invertir el monto anterior
+                if (type !== oldTransaction.type) {
+                    amountDifference = amount + oldTransaction.amount;
+                }
+                
+                // Si cambió la cuenta, revertir en la cuenta anterior
+                if (account !== oldTransaction.account) {
+                    const oldAccount = accounts.find(a => a.id === oldTransaction.account);
+                    if (oldAccount) {
+                        oldAccount.balance += oldTransaction.type === 'income' ? -oldTransaction.amount : oldTransaction.amount;
+                    }
+                }
+            }
+            
+            // Actualizar saldo de la cuenta
+            accountObj.balance += type === 'income' ? amountDifference : -amountDifference;
+            
+            // Crear/actualizar transacción
+            const transaction = {
+                id,
+                type,
+                amount,
+                description,
+                category,
+                account,
+                date
+            };
+            
+            if (existingIndex !== -1) {
+                transactions[existingIndex] = transaction;
+            } else {
+                transactions.push(transaction);
+            }
+            
+            saveTransactions();
+            saveAccounts();
+            closeTransactionModal();
+        }
+
+        function editTransaction(id) {
+            openTransactionModal(id);
+        }
+
+        // Funciones para manejar cuentas
+        function openAccountModal(id = null) {
+            const modal = document.getElementById('account-modal');
+            const title = document.getElementById('account-modal-title');
+            const form = document.getElementById('account-form');
+            
+            if (id) {
+                // Modo edición
+                const account = accounts.find(a => a.id === id);
+                if (account) {
+                    title.textContent = 'Editar Cuenta';
+                    document.getElementById('account-id').value = account.id;
+                    document.getElementById('account-name').value = account.name;
+                    document.getElementById('account-type').value = account.type;
+                    document.getElementById('account-currency').value = account.currency;
+                    document.getElementById('account-initial-balance').value = account.balance;
+                    
+                    // Actualizar selects
+                    updateAccountFormSelects();
+                }
+            } else {
+                // Modo creación
+                title.textContent = 'Nueva Cuenta';
+                form.reset();
+                document.getElementById('account-id').value = '';
+                document.getElementById('account-initial-balance').value = '0.00';
+                
+                // Actualizar selects
+                updateAccountFormSelects();
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeAccountModal() {
+            document.getElementById('account-modal').classList.add('hidden');
+        }
+
+        function saveAccount() {
+            const form = document.getElementById('account-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const id = document.getElementById('account-id').value || generateId();
+            const name = document.getElementById('account-name').value;
+            const type = document.getElementById('account-type').value;
+            const currency = document.getElementById('account-currency').value;
+            const balance = parseFloat(document.getElementById('account-initial-balance').value);
+            
+            // Validar que la moneda exista
+            const currencyObj = currencies.find(c => c.id === currency);
+            if (!currencyObj) {
+                alert('La moneda seleccionada no existe');
+                return;
+            }
+            
+            // Buscar cuenta existente
+            const existingIndex = accounts.findIndex(a => a.id === id);
+            
+            // Crear/actualizar cuenta
+            const account = {
+                id,
+                name,
+                type,
+                currency,
+                balance
+            };
+            
+            if (existingIndex !== -1) {
+                accounts[existingIndex] = account;
+            } else {
+                accounts.push(account);
+            }
+            
+            saveAccounts();
+            closeAccountModal();
+        }
+
+        function editAccount(id) {
+            openAccountModal(id);
+        }
+
+        // Funciones para manejar categorías
+        function openCategoryModal(id = null) {
+            const modal = document.getElementById('category-modal');
+            const title = document.getElementById('category-modal-title');
+            const form = document.getElementById('category-form');
+            
+            if (id) {
+                // Modo edición
+                const category = categories.find(c => c.id === id);
+                if (category) {
+                    title.textContent = 'Editar Categoría';
+                    document.getElementById('category-id').value = category.id;
+                    document.getElementById('category-name').value = category.name;
+                    document.getElementById('category-type').value = category.type;
+                    document.getElementById('category-description').value = category.description || '';
+                }
+            } else {
+                // Modo creación
+                title.textContent = 'Nueva Categoría';
+                form.reset();
+                document.getElementById('category-id').value = '';
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('category-modal').classList.add('hidden');
+        }
+
+        function saveCategory() {
+            const form = document.getElementById('category-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const id = document.getElementById('category-id').value || generateId();
+            const name = document.getElementById('category-name').value;
+            const type = document.getElementById('category-type').value;
+            const description = document.getElementById('category-description').value;
+            
+            // Buscar categoría existente
+            const existingIndex = categories.findIndex(c => c.id === id);
+            
+            // Crear/actualizar categoría
+            const category = {
+                id,
+                name,
+                type,
+                description
+            };
+            
+            if (existingIndex !== -1) {
+                categories[existingIndex] = category;
+            } else {
+                categories.push(category);
+            }
+            
+            saveCategories();
+            closeCategoryModal();
+        }
+
+        function editCategory(id) {
+            openCategoryModal(id);
+        }
+
+        // Funciones para manejar monedas
+        function openCurrencyModal(id = null) {
+            const modal = document.getElementById('currency-modal');
+            const title = document.getElementById('currency-modal-title');
+            const form = document.getElementById('currency-form');
+            
+            if (id) {
+                // Modo edición
+                const currency = currencies.find(c => c.id === id);
+                if (currency) {
+                    title.textContent = 'Editar Moneda';
+                    document.getElementById('currency-id').value = currency.id;
+                    document.getElementById('currency-code').value = currency.code;
+                    document.getElementById('currency-name').value = currency.name;
+                    document.getElementById('currency-symbol').value = currency.symbol;
+                    document.getElementById('currency-rate').value = currency.rate;
+                }
+            } else {
+                // Modo creación
+                title.textContent = 'Nueva Moneda';
+                form.reset();
+                document.getElementById('currency-id').value = '';
+                document.getElementById('currency-rate').value = '1.0';
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeCurrencyModal() {
+            document.getElementById('currency-modal').classList.add('hidden');
+        }
+
+        function saveCurrency() {
+            const form = document.getElementById('currency-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            const id = document.getElementById('currency-id').value || generateId();
+            const code = document.getElementById('currency-code').value.toUpperCase();
+            const name = document.getElementById('currency-name').value;
+            const symbol = document.getElementById('currency-symbol').value;
+            const rate = parseFloat(document.getElementById('currency-rate').value);
+            
+            // Validar código único
+            const existingCurrency = currencies.find(c => c.code === code && c.id !== id);
+            if (existingCurrency) {
+                alert('Ya existe una moneda con este código');
+                return;
+            }
+            
+            // Buscar moneda existente
+            const existingIndex = currencies.findIndex(c => c.id === id);
+            
+            // Si es moneda base, forzar tasa a 1
+            const isBase = rate === 1;
+            if (isBase) {
+                // Si ya hay una moneda base, cambiar su tasa
+                const currentBase = currencies.find(c => c.rate === 1);
+                if (currentBase && currentBase.id !== id) {
+                    currentBase.rate = 1 / rate;
+                }
+            }
+            
+            // Crear/actualizar moneda
+            const currency = {
+                id,
+                code,
+                name,
+                symbol,
+                rate: isBase ? 1 : rate
+            };
+            
+            if (existingIndex !== -1) {
+                currencies[existingIndex] = currency;
+            } else {
+                currencies.push(currency);
+            }
+            
+            // Si es moneda base, actualizar referencia
+            if (isBase) {
+                baseCurrency = currency;
+            }
+            
+            saveCurrencies();
+            closeCurrencyModal();
+        }
+
+        function editCurrency(id) {
+            openCurrencyModal(id);
+        }
+
+        // Funciones para eliminar elementos
+        function deleteItem(id, type) {
+            document.getElementById('delete-id').value = id;
+            document.getElementById('delete-type').value = type;
+            
+            let message = '¿Está seguro que desea eliminar este elemento?';
+            let itemName = '';
+            
+            if (type === 'transaction') {
+                const item = transactions.find(t => t.id === id);
+                if (item) itemName = `la transacción "${item.description}"`;
+            } else if (type === 'account') {
+                const item = accounts.find(a => a.id === id);
+                if (item) itemName = `la cuenta "${item.name}"`;
+            } else if (type === 'category') {
+                const item = categories.find(c => c.id === id);
+                if (item) itemName = `la categoría "${item.name}"`;
+            } else if (type === 'currency') {
+                const item = currencies.find(c => c.id === id);
+                if (item) itemName = `la moneda "${item.code}"`;
+            }
+            
+            if (itemName) {
+                message = `¿Está seguro que desea eliminar ${itemName}?`;
+            }
+            
+            document.getElementById('delete-message').textContent = message;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+        }
+
+        function confirmDelete() {
+            const id = document.getElementById('delete-id').value;
+            const type = document.getElementById('delete-type').value;
+            
+            if (type === 'transaction') {
+                // Encontrar transacción para revertir en la cuenta
+                const transaction = transactions.find(t => t.id === id);
+                if (transaction) {
+                    const account = accounts.find(a => a.id === transaction.account);
+                    if (account) {
+                        account.balance += transaction.type === 'income' ? -transaction.amount : transaction.amount;
+                        saveAccounts();
+                    }
+                }
+                
+                transactions = transactions.filter(t => t.id !== id);
+                saveTransactions();
+            } else if (type === 'account') {
+                // Verificar si hay transacciones asociadas
+                const hasTransactions = transactions.some(t => t.account === id);
+                if (hasTransactions) {
+                    alert('No se puede eliminar una cuenta que tiene transacciones asociadas');
+                    closeDeleteModal();
+                    return;
+                }
+                
+                accounts = accounts.filter(a => a.id !== id);
+                saveAccounts();
+            } else if (type === 'category') {
+                // Verificar si hay transacciones asociadas
+                const hasTransactions = transactions.some(t => t.category === id);
+                if (hasTransactions) {
+                    alert('No se puede eliminar una categoría que tiene transacciones asociadas');
+                    closeDeleteModal();
+                    return;
+                }
+                
+                categories = categories.filter(c => c.id !== id);
+                saveCategories();
+            } else if (type === 'currency') {
+                // Verificar si hay cuentas asociadas
+                const hasAccounts = accounts.some(a => a.currency === id);
+                if (hasAccounts) {
+                    alert('No se puede eliminar una moneda que tiene cuentas asociadas');
+                    closeDeleteModal();
+                    return;
+                }
+                
+                currencies = currencies.filter(c => c.id !== id);
+                saveCurrencies();
+            }
+            
+            closeDeleteModal();
+        }
+
+        // Generar reportes
+        function generateReport() {
+            const reportType = document.getElementById('report-type').value;
+            const reportPeriod = document.getElementById('report-period').value;
+            const dateFrom = document.getElementById('report-date-from').value;
+            const dateTo = document.getElementById('report-date-to').value;
+            
+            const now = new Date();
+            let startDate, endDate;
+            
+            if (reportPeriod === 'today') {
+                startDate = new Date();
+                startDate.setHours(0, 0, 0, 0);
+                endDate = new Date();
+                endDate.setHours(23, 59, 59, 999);
+            } else if (reportPeriod === 'week') {
+                startDate = new Date();
+                startDate.setDate(now.getDate() - now.getDay());
+                startDate.setHours(0, 0, 0, 0);
+                endDate = new Date();
+                endDate.setHours(23, 59, 59, 999);
+            } else if (reportPeriod === 'month') {
+                startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+                endDate = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                endDate.setHours(23, 59, 59, 999);
+            } else if (reportPeriod === 'year') {
+                startDate = new Date(now.getFullYear(), 0, 1);
+                endDate = new Date(now.getFullYear(), 11, 31);
+                endDate.setHours(23, 59, 59, 999);
+            } else if (reportPeriod === 'custom' && dateFrom && dateTo) {
+                startDate = new Date(dateFrom);
+                endDate = new Date(dateTo);
+                endDate.setHours(23, 59, 59, 999);
+            } else {
+                // Todo el tiempo
+                startDate = new Date(0);
+                endDate = new Date();
+                endDate.setHours(23, 59, 59, 999);
+            }
+            
+            const reportResults = document.getElementById('report-results');
+            
+            if (reportType === 'transactions') {
+                generateTransactionsReport(startDate, endDate, reportResults);
+            } else if (reportType === 'income-vs-expenses') {
+                generateIncomeVsExpensesReport(startDate, endDate, reportResults);
+            } else if (reportType === 'expenses-by-category') {
+                generateExpensesByCategoryReport(startDate, endDate, reportResults);
+            } else if (reportType === 'account-balances') {
+                generateAccountBalancesReport(reportResults);
+            }
+        }
+
+        function generateTransactionsReport(startDate, endDate, container) {
+            const filteredTransactions = transactions
+                .filter(t => {
+                    const transactionDate = new Date(t.date);
+                    return transactionDate >= startDate && transactionDate <= endDate;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            let html = `
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Transacciones (${formatDate(startDate)} - ${formatDate(endDate)})</h3>
+            `;
+            
+            if (filteredTransactions.length === 0) {
+                html += '<p class="text-gray-500">No hay transacciones en este período.</p>';
+            } else {
+                html += `
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Descripción</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cuenta</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                `;
+                
+                filteredTransactions.forEach(t => {
+                    const category = categories.find(c => c.id === t.category);
+                    const account = accounts.find(a => a.id === t.account);
+                    const currency = account ? currencies.find(c => c.id === account.currency) : baseCurrency;
+                    
+                    html += `
+                        <tr>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${formatDate(t.date)}</td>
+                            <td class="px-4 py-2 text-sm text-gray-900">${t.description}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${t.type === 'income' ? 'Ingreso' : 'Gasto'}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${category ? category.name : 'Sin categoría'}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${account ? account.name : 'Sin cuenta'}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm ${t.type === 'income' ? 'text-green-600' : 'text-red-600'}">
+                                ${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount, currency)}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function generateIncomeVsExpensesReport(startDate, endDate, container) {
+            const filteredTransactions = transactions.filter(t => {
+                const transactionDate = new Date(t.date);
+                return transactionDate >= startDate && transactionDate <= endDate;
+            });
+            
+            const totalIncome = filteredTransactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + convertCurrency(t.amount, getCurrency(t.account)), 0);
+            
+            const totalExpenses = filteredTransactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + convertCurrency(t.amount, getCurrency(t.account)), 0);
+            
+            const net = totalIncome - totalExpenses;
+            
+            let html = `
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Ingresos vs Gastos (${formatDate(startDate)} - ${formatDate(endDate)})</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">Ingresos</h3>
+                        <p class="text-2xl font-bold text-green-600">${formatCurrency(totalIncome, baseCurrency)}</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">Gastos</h3>
+                        <p class="text-2xl font-bold text-red-600">${formatCurrency(totalExpenses, baseCurrency)}</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">Balance</h3>
+                        <p class="text-2xl font-bold ${net >= 0 ? 'text-blue-600' : 'text-red-600'}">${formatCurrency(net, baseCurrency)}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Gráfico simple de barras
+            if (totalIncome > 0 || totalExpenses > 0) {
+                const maxValue = Math.max(totalIncome, totalExpenses);
+                const incomePercentage = totalIncome > 0 ? (totalIncome / maxValue) * 100 : 0;
+                const expensesPercentage = totalExpenses > 0 ? (totalExpenses / maxValue) * 100 : 0;
+                
+                html += `
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-4">Comparación</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Ingresos</span>
+                                    <span>${formatCurrency(totalIncome, baseCurrency)}</span>
+                                </div>
+                                <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-green-500 rounded-full" style="width: ${incomePercentage}%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Gastos</span>
+                                    <span>${formatCurrency(totalExpenses, baseCurrency)}</span>
+                                </div>
+                                <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                                    <div class="h-full bg-red-500 rounded-full" style="width: ${expensesPercentage}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function generateExpensesByCategoryReport(startDate, endDate, container) {
+           const filteredTransactions = transactions
+    .filter(t => {
+        const transactionDate = new Date(t.date);
+        return transactionDate >= startDate && transactionDate <= endDate;
+    });
+            
+            const expensesByCategory = {};
+            
+            filteredTransactions.forEach(t => {
+                const category = categories.find(c => c.id === t.category);
+                const account = accounts.find(a => a.id === t.account);
+                const currency = account ? currencies.find(c => c.id === account.currency) : baseCurrency;
+                const amount = convertCurrency(t.amount, currency);
+                
+                if (category) {
+                    if (!expensesByCategory[category.name]) {
+                        expensesByCategory[category.name] = 0;
+                    }
+                    expensesByCategory[category.name] += amount;
+                }
+            });
+            
+            let html = `
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Gastos por Categoría (${formatDate(startDate)} - ${formatDate(endDate)})</h3>
+            `;
+            
+            if (Object.keys(expensesByCategory).length === 0) {
+                html += '<p class="text-gray-500">No hay gastos en este período.</p>';
+            } else {
+                const sortedCategories = Object.entries(expensesByCategory)
+                    .sort((a, b) => b[1] - a[1]);
+                
+                const totalExpenses = sortedCategories.reduce((sum, [_, amount]) => sum + amount, 0);
+                const maxAmount = Math.max(...sortedCategories.map(([_, amount]) => amount));
+                
+                html += `
+                    <div class="bg-white p-4 rounded-lg shadow mb-4">
+                        <p class="text-lg font-semibold text-gray-700 mb-2">Total gastado: <span class="text-red-600">${formatCurrency(totalExpenses, baseCurrency)}</span></p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg shadow">
+                        <div class="space-y-4">
+                `;
+                
+                sortedCategories.forEach(([category, amount]) => {
+                    const percentage = (amount / totalExpenses) * 100;
+                    const barPercentage = (amount / maxAmount) * 100;
+                    const color = `hsl(${Math.random() * 360}, 70%, 50%)`;
+                    
+                    html += `
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span>${category}</span>
+                                <span>${formatCurrency(amount, baseCurrency)} (${percentage.toFixed(1)}%)</span>
+                            </div>
+                            <div class="h-4 bg-gray-200 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full" style="width: ${barPercentage}%; background-color: ${color}"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function generateAccountBalancesReport(container) {
+            let html = `
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Saldos de Cuentas</h3>
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cuenta</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Tipo</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Saldo</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Moneda</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Saldo Equivalente</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+            `;
+            
+            let totalBalance = 0;
+            
+            accounts.forEach(a => {
+                const currency = currencies.find(c => c.id === a.currency) || baseCurrency;
+                const equivalentBalance = a.balance * currency.rate;
+                totalBalance += equivalentBalance;
+                
+                html += `
+                    <tr>
+                        <td class="px-4 py-2 text-sm text-gray-900">${a.name}</td>
+                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${getAccountTypeName(a.type)}</td>
+                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">${formatCurrency(a.balance, currency)}</td>
+                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-500">${currency.code}</td>
+                        <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">${formatCurrency(equivalentBalance, baseCurrency)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                            </tbody>
+                            <tfoot class="bg-gray-50">
+                                <tr>
+                                    <th colspan="4" class="px-4 py-2 text-left text-sm font-medium text-gray-900">Total</th>
+                                    <th class="px-4 py-2 text-left text-sm font-medium text-gray-900">${formatCurrency(totalBalance, baseCurrency)}</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // Exportar a PDF
+        function exportToPDF(type) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Agregar título
+            doc.setFontSize(18);
+            doc.text('Reporte Financiero', 105, 15, { align: 'center' });
+            doc.setFontSize(12);
+            doc.text(`Generado el: ${new Date().toLocaleDateString()}`, 105, 22, { align: 'center' });
+            
+            if (type === 'transactions') {
+                exportTransactionsToPDF(doc);
+            } else if (type === 'accounts') {
+                exportAccountsToPDF(doc);
+            } else if (type === 'categories') {
+                exportCategoriesToPDF(doc);
+            } else if (type === 'currencies') {
+                exportCurrenciesToPDF(doc);
+            } else if (type === 'dashboard') {
+                exportDashboardToPDF(doc);
+            } else if (type === 'report') {
+                exportCurrentReportToPDF(doc);
+            }
+            
+            doc.save(`reporte_financiero_${type}_${new Date().toISOString().slice(0, 10)}.pdf`);
+        }
+
+        function exportTransactionsToPDF(doc) {
+            const headers = [['Fecha', 'Descripción', 'Tipo', 'Categoría', 'Cuenta', 'Monto']];
+            const data = transactions
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map(t => {
+                    const category = categories.find(c => c.id === t.category);
+                    const account = accounts.find(a => a.id === t.account);
+                    const currency = account ? currencies.find(c => c.id === account.currency) : baseCurrency;
+                    
+                    return [
+                        formatDate(t.date),
+                        t.description,
+                        t.type === 'income' ? 'Ingreso' : 'Gasto',
+                        category ? category.name : 'Sin categoría',
+                        account ? account.name : 'Sin cuenta',
+                        `${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount, currency)}`
+                    ];
+                });
+            
+            doc.autoTable({
+                head: headers,
+                body: data,
+                startY: 30,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [41, 128, 185], textColor: 255 }
+            });
+            
+            doc.text(`Total de transacciones: ${transactions.length}`, 14, doc.autoTable.previous.finalY + 10);
+        }
+
+        function exportAccountsToPDF(doc) {
+            const headers = [['Nombre', 'Tipo', 'Saldo', 'Moneda', 'Saldo Equivalente']];
+            const data = accounts.map(a => {
+                const currency = currencies.find(c => c.id === a.currency) || baseCurrency;
+                const equivalentBalance = a.balance * currency.rate;
+                
+                return [
+                    a.name,
+                    getAccountTypeName(a.type),
+                    formatCurrency(a.balance, currency),
+                    currency.code,
+                    formatCurrency(equivalentBalance, baseCurrency)
+                ];
+            });
+            
+            const totalBalance = accounts.reduce((sum, a) => {
+                const currency = currencies.find(c => c.id === a.currency);
+                return sum + (a.balance * (currency ? currency.rate : 1));
+            }, 0);
+            
+            doc.autoTable({
+                head: headers,
+                body: data,
+                startY: 30,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [41, 128, 185], textColor: 255 },
+                foot: [['', '', '', 'Total', formatCurrency(totalBalance, baseCurrency)]],
+                footStyles: { fillColor: [41, 128, 185], textColor: 255 }
+            });
+        }
+
+        function exportCategoriesToPDF(doc) {
+            const headers = [['Nombre', 'Tipo', 'Descripción']];
+            const data = categories.map(c => [
+                c.name,
+                c.type === 'income' ? 'Ingreso' : 'Gasto',
+                c.description || 'Sin descripción'
+            ]);
+            
+            doc.autoTable({
+                head: headers,
+                body: data,
+                startY: 30,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [41, 128, 185], textColor: 255 }
+            });
+            
+            doc.text(`Total de categorías: ${categories.length}`, 14, doc.autoTable.previous.finalY + 10);
+        }
+
+        function exportCurrenciesToPDF(doc) {
+            const headers = [['Código', 'Nombre', 'Símbolo', 'Tasa de cambio']];
+            const data = currencies.map(c => [
+                c.code,
+                c.name,
+                c.symbol,
+                c.rate === 1 ? 'Moneda base (1.0)' : c.rate
+            ]);
+            
+            doc.autoTable({
+                head: headers,
+                body: data,
+                startY: 30,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [41, 128, 185], textColor: 255 }
+            });
+            
+            doc.text(`Total de monedas: ${currencies.length}`, 14, doc.autoTable.previous.finalY + 10);
+        }
+
+        function exportDashboardToPDF(doc) {
+            // Resumen
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+            
+            const monthlyIncome = transactions
+                .filter(t => t.type === 'income' && 
+                             new Date(t.date).getMonth() === currentMonth && 
+                             new Date(t.date).getFullYear() === currentYear)
+                .reduce((sum, t) => sum + convertCurrency(t.amount, getCurrency(t.account)), 0);
+            
+            const monthlyExpenses = transactions
+                .filter(t => t.type === 'expense' && 
+                             new Date(t.date).getMonth() === currentMonth && 
+                             new Date(t.date).getFullYear() === currentYear)
+                .reduce((sum, t) => sum + convertCurrency(t.amount, getCurrency(t.account)), 0);
+            
+            const totalBalance = accounts.reduce((sum, a) => {
+                const currency = currencies.find(c => c.id === a.currency);
+                return sum + (a.balance * (currency ? currency.rate : 1));
+            }, 0);
+            
+            doc.text('Resumen Financiero', 14, 30);
+            doc.text(`Ingresos este mes: ${formatCurrency(monthlyIncome, baseCurrency)}`, 14, 40);
+            doc.text(`Gastos este mes: ${formatCurrency(monthlyExpenses, baseCurrency)}`, 14, 50);
+            doc.text(`Balance total: ${formatCurrency(totalBalance, baseCurrency)}`, 14, 60);
+            
+            // Transacciones recientes
+            const recentTransactions = [...transactions]
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 5);
+            
+            const transHeaders = [['Fecha', 'Descripción', 'Monto']];
+            const transData = recentTransactions.map(t => {
+                const account = accounts.find(a => a.id === t.account);
+                const currency = account ? currencies.find(c => c.id === account.currency) : baseCurrency;
+                
+                return [
+                    formatDate(t.date),
+                    t.description,
+                    `${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount, currency)}`
+                ];
+            });
+            
+            doc.autoTable({
+                head: transHeaders,
+                body: transData,
+                startY: 70,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [41, 128, 185], textColor: 255 }
+            });
+            
+            // Saldos de cuentas
+            const accountHeaders = [['Cuenta', 'Saldo', 'Moneda']];
+            const accountData = accounts.map(a => {
+                const currency = currencies.find(c => c.id === a.currency);
+                return [
+                    a.name,
+                    formatCurrency(a.balance, currency || baseCurrency),
+                    currency ? currency.code : '?'
+                ];
+            });
+            
+            doc.autoTable({
+                head: accountHeaders,
+                body: accountData,
+                startY: doc.autoTable.previous.finalY + 20,
+                styles: { fontSize: 8 },
+                headStyles: { fillColor: [41, 128, 185], textColor: 255 }
+            });
+        }
+
+        function exportCurrentReportToPDF(doc) {
+            const reportResults = document.getElementById('report-results');
+            const reportType = document.getElementById('report-type').value;
+            
+            // Simplemente copiamos el texto del reporte actual
+            doc.text(reportResults.textContent || reportResults.innerText, 14, 30, {
+                maxWidth: 180
+            });
+        }
+
+        // Funciones de utilidad
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function formatCurrency(amount, currency) {
+            if (!currency) return amount.toFixed(2);
+            
+            return `${currency.symbol}${amount.toFixed(2)}`;
+        }
+
+        function convertCurrency(amount, currency) {
+            if (!currency || currency.rate === 1) return amount;
+            return amount * currency.rate;
+        }
+
+        function getCurrency(accountId) {
+            const account = accounts.find(a => a.id === accountId);
+            if (!account) return baseCurrency;
+            
+            return currencies.find(c => c.id === account.currency) || baseCurrency;
+        }
+
+        function getAccountTypeName(type) {
+            const types = {
+                'checking': 'Cuenta Corriente',
+                'savings': 'Cuenta de Ahorros',
+                'credit': 'Tarjeta de Crédito',
+                'investment': 'Inversión',
+                'cash': 'Efectivo',
+                'other': 'Otro'
+            };
+            
+            return types[type] || type;
+        }
+    </script>
+</body>
+</html>
